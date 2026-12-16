@@ -1,32 +1,297 @@
 <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Audits for Due Diligence &middot; designFORGE</title>
+<meta name="description" content="Code audits for due diligence. Mihai Stancu — 19 years building web software, 6 as CTO.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/favicon-180.png">
+<style>
+:root {
+  --ink: #1a1a1a;
+  --mute: #6b6b6b;
+  --faint: #a8a8a8;
+  --rule: #e3e3e3;
+  --accent: #d32f2f;
+}
 
-        <title>designFORGE</title>
+* { box-sizing: border-box; }
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <script type="importmap">
-            {
-                "imports": {
-                    "calendly": "https://assets.calendly.com/assets/external/widget.js"
-                }
-            }
-        </script>
+/* Every length below is in rem, so this one value sets the page scale. */
+html { font-size: 21.5px; }
 
-        <link rel="stylesheet" href="style.css">
-        <script defer type="module" src="js/app.js" async></script>
-    </head>
-    <body>
-        <header class="title">
-            <img class="logo" src="img/logo.png" alt="DesignFORGE" />
-            <h1 class="typeface"><em>design</em><strong>FORGE</strong></h1>
-        </header>
+body {
+  margin: 0;
+  padding: 4rem 1.25rem 5rem;
+  background: #fff;
+  color: var(--ink);
+  font: 1rem/1.6 Georgia, "Times New Roman", serif;
+}
 
-        <footer>
-            <p class="copyright">&copy; 2008 <em>design</em><strong>FORGE</strong>, all rights reserved.</p>
-        </footer>
-    </body>
+/* ---- masthead ---- */
+
+hgroup { text-align: center; }
+
+hgroup h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: normal;
+  letter-spacing: .01em;
+}
+hgroup h1 b { font-weight: 700; }
+
+/* The logo file is 80x80 but its ink is only 42x75, so a quarter of the box
+   on each side is empty. The negative side margins cancel that padding, which
+   makes `gap` the real optical distance and the flex centring optical too. */
+hgroup img {
+  height: 2.1rem;
+  margin-inline: -.5rem .05rem;
+  vertical-align: -.42rem;
+}
+
+hgroup p {
+  margin: .5rem 0 2.2rem;
+  color: var(--mute);
+  font-size: .836rem;
+}
+
+/* Shrink-wrapped, so the links and the table share one width and one pair of
+   edges. Equal width is what reads as centred; geometric centring of two
+   differently sized blocks does not. */
+main {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* ---- contact ---- */
+
+/* The links share the outer cells' side padding, so their outer edges land on
+   the same axis as the year and the role text rather than as the table box. */
+#contact {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 1rem;
+  margin-bottom: 2.4rem;
+}
+
+/* A link, not a button: underlined with the same transparent-solid-transparent
+   ramp the row separators use, and the ramp turns red on hover. The ramps take
+   most of the width, because the underline is only as wide as a short word. */
+#contact a {
+  position: relative;
+  padding: .4rem 0 .55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.05rem;
+  letter-spacing: .01em;
+  transition: color .15s ease;
+}
+#contact a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, var(--faint) 38%, var(--faint) 62%, transparent);
+  transition: background .15s ease;
+}
+#contact a:is(:hover, :focus) { color: var(--accent); }
+#contact a:is(:hover, :focus)::after {
+  background: linear-gradient(90deg,
+    transparent, var(--accent) 38%, var(--accent) 62%, transparent);
+}
+
+/* ---- record ---- */
+
+#record { border-collapse: collapse; }
+
+#record caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#record :is(th, td) {
+  padding: .68rem 1.4rem;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+/* Outer padding so the first and last columns do not sit hard against the
+   table edge, which is also where the separators and the links terminate. */
+#record :is(th, td):first-child { padding-left: 1rem; }
+#record :is(th, td):last-child { padding-right: 1rem; }
+
+/* Equal outer columns. Unequal ones shift the middle column off the page
+   centre by half their difference, which is what makes a centred table
+   read as left-leaning. */
+#record td { width: 5.6rem; color: var(--mute); font-weight: normal; }
+#record td:first-child { font-variant-numeric: tabular-lining-nums; }
+#record td:last-child { text-align: right; }
+
+/* The brand sets its own weight inside a column that is otherwise all bold. */
+#record tbody tr:first-child th { font-weight: 400; }
+
+/* A separator that fades has to be painted, not bordered: a border cannot ramp
+   at its ends. One gradient per cell binds the fade to the column boundaries —
+   solid under the centre column, ramping out under the outer two. */
+#record tr + tr > * {
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: 100% 1px;
+}
+#record tr + tr > :first-child {
+  background-image: linear-gradient(90deg, transparent, var(--rule));
+}
+#record tr + tr > :nth-child(2) {
+  background-image: linear-gradient(var(--rule), var(--rule));
+}
+#record tr + tr > :last-child {
+  background-image: linear-gradient(90deg, var(--rule), transparent);
+}
+
+/* Recency reads as weight: newest row at full strength, oldest at 30%. */
+#record tbody tr { transition: opacity .15s ease; }
+#record tbody tr:nth-child(1) { opacity: 1.00; }
+#record tbody tr:nth-child(2) { opacity: 0.90; }
+#record tbody tr:nth-child(3) { opacity: 0.80; }
+#record tbody tr:nth-child(4) { opacity: 0.70; }
+#record tbody tr:nth-child(5) { opacity: 0.60; }
+#record tbody tr:nth-child(6) { opacity: 0.50; }
+#record tbody tr:nth-child(7) { opacity: 0.40; }
+#record tbody tr:nth-child(8) { opacity: 0.30; }
+/* opacity makes a stacking context, so a dimmed row would also dim its own
+   tooltip. Reading a row restores it to full strength. Must follow the
+   nth-child rules: same specificity, so source order decides. */
+#record tbody tr:is(:hover, :focus-within) { opacity: 1; }
+
+/* ---- tooltips ---- */
+
+/* Every hover target is also focusable, so the tooltip reaches keyboard and
+   touch users, who never produce a hover. */
+[data-tip] {
+  position: relative;
+  cursor: help;
+  outline: none;
+  border-bottom: 1px dotted transparent;
+  text-decoration: none;
+}
+[data-tip]:is(:hover, :focus) { border-bottom-color: var(--rule); }
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + .45rem);
+  z-index: 10;
+  width: max-content;
+  max-width: min(24rem, 76vw);
+  padding: .65rem .8rem;
+  background: var(--ink);
+  color: #fff;
+  font: 400 .78rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  white-space: normal;
+  text-align: left;
+  border-radius: 3px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s ease;
+  pointer-events: none;
+}
+[data-tip]:is(:hover, :focus)::after { opacity: 1; visibility: visible; }
+
+/* The right column opens leftwards so a wide tip never runs off the edge. */
+#record td:last-child [data-tip]::after { left: auto; right: 0; }
+
+/* The colophon is centred, so its tooltip centres on it rather than on its
+   left edge. */
+footer [data-tip]::after { left: 50%; translate: -50%; }
+
+/* ---- colophon ---- */
+
+footer {
+  margin-top: 3.5rem;
+  color: var(--faint);
+  font-size: .78rem;
+  text-align: center;
+}
+
+@media (max-width: 34rem) {
+  html { font-size: 18px; }
+  body { padding-top: 2.5rem; }
+  #record :is(th, td) { padding: .45rem .5rem; }
+  #record th { white-space: normal; }
+  #contact { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<hgroup>
+  <h1><img src="img/logo.png" alt="">design<b>FORGE</b></h1>
+  <p>Code Audits for Due Diligence</p>
+</hgroup>
+
+<main>
+
+<nav id="contact">
+  <a href="mailto:contact@design-forge.ro">Mail</a>
+  <a href="https://calendly.com/mihai-stancu/30min" target="_blank" rel="noopener">Meet</a>
+</nav>
+
+<table id="record">
+  <caption>Selected work, most recent first</caption>
+  <tbody>
+    <tr>
+      <td><time datetime="2027" data-tip="2027–present" tabindex="0">2027</time></td>
+      <th scope="row">design<b>FORGE</b></th>
+      <td>Founder</td>
+    </tr>
+    <tr>
+      <td><time datetime="2023" data-tip="2023–2027, 4 years" tabindex="0">2023</time></td>
+      <th scope="row">YAROOMS</th>
+      <td><abbr data-tip="Chief Technology Officer" tabindex="0">CTO</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2021" data-tip="2021–2023, 2 years" tabindex="0">2021</time></td>
+      <th scope="row">Neurony</th>
+      <td><abbr data-tip="Chief Technology Officer" tabindex="0">CTO</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2020" data-tip="2020–2021, 1 year" tabindex="0">2020</time></td>
+      <th scope="row">Bolt</th>
+      <td><abbr data-tip="Senior Software Engineer" tabindex="0">SSE</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2013" data-tip="2013–2020, 7 years" tabindex="0">2013</time></td>
+      <th scope="row">eMAG</th>
+      <td><abbr data-tip="Technical Team Lead" tabindex="0">TTL</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2012" data-tip="2012–2013, 1 year" tabindex="0">2012</time></td>
+      <th scope="row">Optaros</th>
+      <td><abbr data-tip="Software Engineer" tabindex="0">SE</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2011" data-tip="2011–2012, 1 year" tabindex="0">2011</time></td>
+      <th scope="row">Lucrato</th>
+      <td><abbr data-tip="Software Engineer" tabindex="0">SE</abbr></td>
+    </tr>
+    <tr>
+      <td><time datetime="2008" data-tip="2008–2013, 5 years" tabindex="0">2008</time></td>
+      <th scope="row">Kraftmark</th>
+      <td>Founder</td>
+    </tr>
+  </tbody>
+</table>
+
+</main>
+
+<footer>
+  <small data-tip="Design Forge SRL &middot; VAT ID RO23393294" tabindex="0">&copy; Copyright 2026, All rights reserved</small>
+</footer>
+
+</body>
 </html>
