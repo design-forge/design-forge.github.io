@@ -349,11 +349,18 @@ main {
 
 /* ---- contact ---- */
 
+/* The lead-in and the links are one block, held at the foot of the column by
+   the auto margin, so the last link stays level with the table's bottom row. */
+#offer {
+  margin: auto 0 .7rem;
+  padding-top: 2.2rem;
+  color: var(--mute);
+  font-size: .9rem;
+}
+
 #contact {
   display: flex;
   gap: 2.2rem;
-  margin-top: auto;
-  padding-top: 2.2rem;
 }
 
 /* A link, not a button: underlined with the same transparent-solid-transparent
@@ -505,6 +512,8 @@ footer {
     <li>Built processes that deliver at cadence.</li>
     <li>Audited code, teams and processes, and found the same bottlenecks.</li>
   </ul>
+
+  <p id="offer">For technical due diligence or delivery turnarounds:</p>
 
   <nav id="contact">
   <a href="mailto:contact@design-forge.ro">Mail</a>
